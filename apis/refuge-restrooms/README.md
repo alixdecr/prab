@@ -1,7 +1,7 @@
 
 # Structural Characteristics of refuge-restrooms (API title)
 
-*Last update: 2026-11-24*
+*Last update: 2026-11-30*
 
 ![alt text](https://img.shields.io/badge/oas_version-swagger_v2.0-orange.svg)
 ![alt text](https://img.shields.io/badge/openapi--spec--validator-pass-brightgreen.svg)
