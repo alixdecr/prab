@@ -1,7 +1,7 @@
 
 # Structural Characteristics of cwa-verification-server (cwa-verification-server)
 
-*Last update: 2026-11-30*
+*Last update: 2026-12-07*
 
 ![alt text](https://img.shields.io/badge/oas_version-openapi_v3.0.1-brightgreen.svg)
 ![alt text](https://img.shields.io/badge/openapi--spec--validator-pass-brightgreen.svg)

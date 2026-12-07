@@ -1,6 +1,6 @@
 # Benchmark Status
 
-*Last update: 2026-11-30*
+*Last update: 2026-12-07*
 
 ## Unreachable Servers
 - All servers are reachable. Local servers are flagged as reachable by default.
