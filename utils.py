@@ -156,6 +156,30 @@ def save_text(path: Path, data: str) -> None:
         file.write(data)
 
 
+def require_path(path: Path, kind: str, descr: str, warn: bool = False) -> None:
+    """
+    Checks if a required path exists (file or folder), and stops the execution if it does not exist.
+
+    Args:
+        path: File or folder path.
+        kind: "file" or "folder".
+        descr: Description of what the user should do if invalid path.
+        warn: True if the execution should not be stopped (only a warning message), False otherwise.
+    """
+
+    if kind == "file":
+        check = path.is_file()
+    else:
+        check = path.is_dir()
+
+    if not check:
+        message = f"Missing {kind}: {path} - {descr}"
+        if warn:
+            print(message)
+        else:
+            raise SystemExit(message)
+
+
 ## CONVERSION
 
 def convert_yaml_to_json(path: Path) -> Path | None:

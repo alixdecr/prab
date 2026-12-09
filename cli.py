@@ -184,8 +184,15 @@ def update_api_readmes(date: str, only: list[str] | None = None) -> None:
         only: If set, only update the READMEs of the specified API ids.
     """
 
+    utils.require_path(CHAR_PATH, "file", "Missing API characteristics, run the CLI update command first to generate them.")
+    utils.require_path(SOURCES_PATH, "file", "Missing API sources, some README fields will be ignored.", warn=True)
+
     data = utils.load_json(CHAR_PATH)
-    sources = utils.load_json(SOURCES_PATH)
+
+    if SOURCES_PATH.is_file():
+        sources = utils.load_json(SOURCES_PATH)
+    else:
+        sources = {}
 
     for api_id, chars in data.items():
         if only and api_id not in only:
@@ -350,6 +357,8 @@ def update_api_status(date: str) -> None:
         date: YYYY-MM-DD date string of the update.
     """
 
+    utils.require_path(CHAR_PATH, "file", "Missing API characteristics, run the CLI update command first to generate them.")
+
     data = utils.load_json(CHAR_PATH)
 
     # unreachable servers
@@ -383,7 +392,10 @@ def update_api_status(date: str) -> None:
     print(f"Saved benchmark status to {STATUS_PATH}")
 
     # README.md
-    readme_text = utils.load_text(README_PATH)
+    if README_PATH.is_file():
+        readme_text = utils.load_text(README_PATH)
+    else:
+        readme_text = ""
 
     # badges
     total_oas = len(data)
@@ -418,30 +430,38 @@ def filter_apis(criteria: dict) -> None:
         criteria: Dict of criteria.
     """
 
+    utils.require_path(CHAR_PATH, "file", "Missing API characteristics, run the CLI update command first to generate them.")
+    utils.require_path(SOURCES_PATH, "file", "Missing API sources, some filtering parameters will be ignored.", warn=True)
+
     print(f"Filtering APIs with the following criteria: {criteria}")
 
     data = utils.load_json(CHAR_PATH)
-    sources = utils.load_json(SOURCES_PATH)
+
+    if SOURCES_PATH.is_file():
+        sources = utils.load_json(SOURCES_PATH)
+    else:
+        sources = {}
+
     matches = []
 
     for api_id, chars in data.items():
-
         can_add = True
+        api_sources = sources.get(api_id, {})
 
         if criteria.get("hosted"):
             can_add &= any(server["hosted"] == criteria["hosted"] for server in chars["servers"])
 
         if criteria.get("no_auth"):
-            can_add &= chars["authentication"] is None and not sources[api_id]["authentication"]["required"]
+            can_add &= chars["authentication"] is None and not api_sources.get("authentication", {}).get("required", False)
 
         if criteria.get("no_limit"):
-            can_add &= not chars["rate-limit"]["active"] and not sources[api_id]["rate-limit"]["required"]
+            can_add &= not chars["rate-limit"]["active"] and not api_sources.get("rate-limit", {}).get("required", False)
 
         if criteria.get("no_pricing"):
-            can_add &= sources[api_id]["pricing"]["type"] == "free"
+            can_add &= api_sources.get("pricing", {}).get("type") == "free"
 
         if criteria.get("oas_url"):
-            can_add &= sources[api_id]["oas"] is not None
+            can_add &= api_sources.get("oas") is not None
 
         # "is not None" allows 0 as a valid filter value for min or max
         if criteria.get("min_routes") is not None:
@@ -540,6 +560,8 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: Command line arguments.
     """
+
+    utils.require_path(APIS_PATH, "folder", "Create an API folder first before using CLI commands.")
 
     date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     args = build_parser().parse_args(argv)
